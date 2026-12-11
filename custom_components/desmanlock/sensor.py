@@ -42,14 +42,6 @@ SENSORS: tuple[DesmanSensorEntityDescription, ...] = (
         ),
     ),
     DesmanSensorEntityDescription(
-        key="small_battery_percentage",
-        translation_key="small_battery_percentage",
-        native_unit_of_measurement=PERCENTAGE,
-        device_class=SensorDeviceClass.BATTERY,
-        value_fn=lambda coordinator: _battery_curve_percentage(coordinator, "small"),
-        exists_fn=lambda coordinator: _battery_curve_has_data(coordinator, "small"),
-    ),
-    DesmanSensorEntityDescription(
         key="cateye_battery_percentage",
         translation_key="cateye_battery_percentage",
         native_unit_of_measurement=PERCENTAGE,
@@ -61,8 +53,9 @@ SENSORS: tuple[DesmanSensorEntityDescription, ...] = (
         ),
         exists_fn=lambda coordinator: _has_any_value(
             _detail_and_config(coordinator), coordinator.data.get("detail", {}),
-            keys=("catBatteryPercentage", "cateyeBattery"),
+            keys=("catBatteryPercentage",),
         ),
+        attributes_fn=lambda coordinator: _battery_curve_attributes(coordinator),
     ),
     DesmanSensorEntityDescription(
         key="battery_status",
@@ -284,32 +277,26 @@ def _detail_and_config(coordinator: DesmanLockDataUpdateCoordinator) -> dict[str
     return data.get("lockDetailInfo") or data.get("lockDetail") or data
 
 
-def _battery_curve_percentage(
-    coordinator: DesmanLockDataUpdateCoordinator, battery_type: str
-) -> Any:
-    """Return the latest percentage from the app's battery curve response."""
+def _battery_curve_attributes(
+    coordinator: DesmanLockDataUpdateCoordinator,
+) -> dict[str, Any]:
+    """Return the small battery history reported by the app's battery curve."""
     curve = coordinator.data.get("battery_curve") or {}
-    list_key = f"{battery_type}BatteryPercentList"
-    records = curve.get(list_key)
+    records = curve.get("smallBatteryPercentList")
     if not isinstance(records, list):
-        return None
+        return {}
     valid_records = [
         record
         for record in records
         if isinstance(record, dict) and record.get("percent") not in (None, "")
     ]
     if not valid_records:
-        return None
-    latest = max(valid_records, key=lambda record: str(record.get("date") or ""))
-    return latest.get("percent")
-
-
-def _battery_curve_has_data(
-    coordinator: DesmanLockDataUpdateCoordinator, battery_type: str
-) -> bool:
-    """Return whether this battery curve was reported by the lock."""
-    curve = coordinator.data.get("battery_curve") or {}
-    return isinstance(curve.get(f"{battery_type}BatteryPercentList"), list)
+        return {}
+    return {
+        "small_battery_curve": valid_records,
+        "small_battery_curve_start": curve.get("startDate"),
+        "small_battery_curve_end": curve.get("endDate"),
+    }
 
 
 def _has_any_value(*sources: Any, keys: tuple[str, ...]) -> bool:

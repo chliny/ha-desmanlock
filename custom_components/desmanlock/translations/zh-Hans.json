@@ -73,8 +73,14 @@
     },
     "sensor": {
       "battery_percentage": {"name": "大电池电量"},
-      "small_battery_percentage": {"name": "小电池电量"},
-      "cateye_battery_percentage": {"name": "猫眼电量"},
+      "cateye_battery_percentage": {
+        "name": "小电池电量",
+        "state_attributes": {
+          "small_battery_curve": {"name": "小电池曲线"},
+          "small_battery_curve_start": {"name": "曲线开始日期"},
+          "small_battery_curve_end": {"name": "曲线结束日期"}
+        }
+      },
       "battery_status": {"name": "电池状态"},
       "last_open_user": {
         "name": "最近开门用户",

@@ -73,8 +73,14 @@
     },
     "sensor": {
       "battery_percentage": {"name": "Large battery level"},
-      "small_battery_percentage": {"name": "Small battery level"},
-      "cateye_battery_percentage": {"name": "Peephole camera battery level"},
+      "cateye_battery_percentage": {
+        "name": "Small battery level",
+        "state_attributes": {
+          "small_battery_curve": {"name": "Small battery curve"},
+          "small_battery_curve_start": {"name": "Curve start"},
+          "small_battery_curve_end": {"name": "Curve end"}
+        }
+      },
       "battery_status": {"name": "Battery status"},
       "last_open_user": {
         "name": "Last unlock user",
